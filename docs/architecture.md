@@ -11,6 +11,10 @@ owns the other's deployment, database, configuration, or release cycle.
 - `backend/core/pedagogical_scenario` defines learning objectives and storyboard scenes.
 - `backend/core/scientific_validator` applies conservative deterministic checks.
 - `backend/core/manga_engine` turns retrieved references into an initial manga plan.
+- `backend/core/image_generation` defines replaceable image providers; the MVP
+  includes an offline deterministic SVG preview provider.
+- `backend/core/composition` lays panels into pages.
+- `backend/core/pdf_export` exports compositions to PDF while retaining source identifiers.
 - The application owns its users, documents, books, scenarios, characters,
   illustrations, PDFs, and generation tasks.
 - MLIA provenance is retained as reference metadata when passages originate from

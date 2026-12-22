@@ -29,6 +29,9 @@ backend/
       engine.py
     pedagogical_scenario/
     scientific_validator/
+    image_generation/
+    composition/
+    pdf_export/
 docs/
   architecture.md
   mlia_integration_contract.md
@@ -51,7 +54,9 @@ The MVP can run entirely with `LOCAL_DOCUMENT_PATH`.
 
 Sprint 0/1 is established. Sprint 2 includes the local/optional provider registry,
 pedagogical scenario builder, scientific validator, tests, and integration
-documentation. No MLIA API availability was assumed.
+documentation. Sprint 3 adds replaceable image generation, offline SVG previews,
+page composition, PDF export, and provenance identifiers. No MLIA API availability
+was assumed.
 
 ## Design
 
