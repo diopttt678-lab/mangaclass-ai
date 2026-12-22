@@ -1,0 +1,1 @@
+"""Core MangaClass AI services."""

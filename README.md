@@ -1,1 +1,57 @@
-# mangaclass-ai
+# MangaClass AI
+
+MangaClass AI is an independent product for creating educational manga from imported
+documents, with optional integration to external document services.
+
+This repository is separate from
+[MLIA SVT AI Studio](https://github.com/diopttt678-lab/mliabot_svt_lycee). MangaClass AI
+must remain runnable and maintainable when MLIA is unavailable.
+
+## MVP principles
+
+- Local documents are the default and primary source provider.
+- MLIA integration is optional and disabled unless explicitly configured.
+- Provider interfaces are interchangeable.
+- Source passages used in a generated book retain their references.
+- MLIA database credentials and internal endpoints must never be stored or shared by this repository.
+
+## Repository layout
+
+```text
+backend/
+  core/
+    rag_adapter/
+      base_provider.py
+      mlia_svt_provider.py
+      local_document_provider.py
+    manga_engine/
+      engine.py
+docs/
+  architecture.md
+  mlia_integration_contract.md
+tests/
+```
+
+## Local setup
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
+
+Copy `.env.example` to `.env` and configure only the services you intend to use.
+The MVP can run entirely with `LOCAL_DOCUMENT_PATH`.
+
+## Status
+
+This repository is in Sprint 0/1 preparation: the independent repository,
+architecture skeleton, adapter boundaries, MVP Manga Engine interface, tests,
+and integration documentation are being established. No MLIA API availability
+was assumed.
+
+## Design
+
+The MVP design reference is
+[MangaClass AI · Design MVP](https://www.figma.com/design/dhuod13iv6r1rAZk4umAwj/MangaClass-AI-%C2%B7-Design-MVP?node-id=0-1&p=f&t=Hb51FHJmGwrDEIaD-0).
