@@ -1,0 +1,1 @@
+"""MangaClass AI web application."""

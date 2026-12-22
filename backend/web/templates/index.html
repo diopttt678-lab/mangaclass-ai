@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MangaClass AI</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">MangaClass <strong>AI</strong></a>
+    <nav><a href="#create">Créer</a><a href="#library">Bibliothèque</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Création pédagogique</p>
+      <h1>Transformez vos documents en mangas éducatifs.</h1>
+      <p>Un espace autonome pour organiser vos sources, préparer des scénarios et exporter des planches.</p>
+    </section>
+    <section id="create" class="panel">
+      <h2>Créer un projet</h2>
+      <form id="project-form">
+        <label>Titre<input name="title" required></label>
+        <label>Description<textarea name="description" rows="3"></textarea></label>
+        <button type="submit">Ajouter à la bibliothèque</button>
+      </form>
+      <p id="form-message" role="status"></p>
+    </section>
+    <section id="library" class="panel">
+      <div class="section-heading"><h2>Bibliothèque</h2><button id="refresh">Actualiser</button></div>
+      <div id="library-list" class="library-grid"></div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -15,6 +15,8 @@ owns the other's deployment, database, configuration, or release cycle.
   includes an offline deterministic SVG preview provider.
 - `backend/core/composition` lays panels into pages.
 - `backend/core/pdf_export` exports compositions to PDF while retaining source identifiers.
+- `backend/library` owns MangaClass AI's persistent MVP library records.
+- `backend/web` serves the independent Web interface and JSON library API.
 - The application owns its users, documents, books, scenarios, characters,
   illustrations, PDFs, and generation tasks.
 - MLIA provenance is retained as reference metadata when passages originate from

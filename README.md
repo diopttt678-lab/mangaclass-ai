@@ -32,6 +32,8 @@ backend/
     image_generation/
     composition/
     pdf_export/
+  library/
+  web/
 docs/
   architecture.md
   mlia_integration_contract.md
@@ -55,8 +57,17 @@ The MVP can run entirely with `LOCAL_DOCUMENT_PATH`.
 Sprint 0/1 is established. Sprint 2 includes the local/optional provider registry,
 pedagogical scenario builder, scientific validator, tests, and integration
 documentation. Sprint 3 adds replaceable image generation, offline SVG previews,
-page composition, PDF export, and provenance identifiers. No MLIA API availability
-was assumed.
+page composition, PDF export, and provenance identifiers. Sprint 4 adds the local
+Web interface and persistent JSON library API. No MLIA API availability was assumed.
+
+## Run the Web MVP
+
+```bash
+pip install -e ".[dev]"
+uvicorn backend.web.app:app --reload
+```
+
+Open `http://127.0.0.1:8000`.
 
 ## Design
 
