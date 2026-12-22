@@ -7,6 +7,9 @@ owns the other's deployment, database, configuration, or release cycle.
 ## Boundaries
 
 - `backend/core/rag_adapter` contains interchangeable document retrieval providers.
+- `ProviderRegistry` combines local retrieval with an optional external provider.
+- `backend/core/pedagogical_scenario` defines learning objectives and storyboard scenes.
+- `backend/core/scientific_validator` applies conservative deterministic checks.
 - `backend/core/manga_engine` turns retrieved references into an initial manga plan.
 - The application owns its users, documents, books, scenarios, characters,
   illustrations, PDFs, and generation tasks.

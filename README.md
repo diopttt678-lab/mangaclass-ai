@@ -24,8 +24,11 @@ backend/
       base_provider.py
       mlia_svt_provider.py
       local_document_provider.py
+      provider_registry.py
     manga_engine/
       engine.py
+    pedagogical_scenario/
+    scientific_validator/
 docs/
   architecture.md
   mlia_integration_contract.md
@@ -46,10 +49,9 @@ The MVP can run entirely with `LOCAL_DOCUMENT_PATH`.
 
 ## Status
 
-This repository is in Sprint 0/1 preparation: the independent repository,
-architecture skeleton, adapter boundaries, MVP Manga Engine interface, tests,
-and integration documentation are being established. No MLIA API availability
-was assumed.
+Sprint 0/1 is established. Sprint 2 includes the local/optional provider registry,
+pedagogical scenario builder, scientific validator, tests, and integration
+documentation. No MLIA API availability was assumed.
 
 ## Design
 
