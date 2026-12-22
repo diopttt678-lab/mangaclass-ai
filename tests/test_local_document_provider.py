@@ -16,3 +16,18 @@ def test_local_provider_finds_text(tmp_path):
 
 def test_local_provider_handles_missing_directory(tmp_path):
     assert LocalDocumentProvider(tmp_path / "missing").search("biology") == []
+
+
+def test_local_provider_matches_multiple_terms(tmp_path):
+    (tmp_path / "respiration.md").write_text(
+        "La respiration cellulaire utilise le glucose et les mitochondries "
+        "pour produire de l'ATP.",
+        encoding="utf-8",
+    )
+
+    results = LocalDocumentProvider(tmp_path).search(
+        "respiration mitochondries ATP"
+    )
+
+    assert len(results) == 1
+    assert results[0].title == "respiration"

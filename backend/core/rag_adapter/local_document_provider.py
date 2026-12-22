@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 from .base_provider import DocumentReference, RAGProvider
 
@@ -15,20 +16,29 @@ class LocalDocumentProvider(RAGProvider):
         if not self.root.exists():
             return []
 
-        needle = query.casefold()
-        references: list[DocumentReference] = []
+        terms = [term for term in re.findall(r"\w+", query.casefold(), flags=re.UNICODE) if term]
+        if not terms:
+            return []
+
+        matches: list[tuple[int, int, DocumentReference]] = []
         for path in sorted(self.root.rglob("*")):
             if not path.is_file() or path.suffix.casefold() not in {".txt", ".md"}:
                 continue
             text = path.read_text(encoding="utf-8")
-            position = text.casefold().find(needle)
-            if position < 0:
+            normalized = text.casefold()
+            positions = [normalized.find(term) for term in terms]
+            matched_positions = [position for position in positions if position >= 0]
+            if not matched_positions:
                 continue
 
+            score = len(matched_positions)
+            position = min(matched_positions)
             start = max(0, position - 100)
-            end = min(len(text), position + len(query) + 200)
+            end = min(len(text), position + 300)
             excerpt = " ".join(text[start:end].split())
-            references.append(
+            matches.append((
+                -score,
+                position,
                 DocumentReference(
                     id=str(path.resolve()),
                     title=path.stem,
@@ -36,7 +46,7 @@ class LocalDocumentProvider(RAGProvider):
                     source="local",
                     metadata={"path": str(path)},
                 )
-            )
-            if len(references) == limit:
-                break
-        return references
+            ))
+
+        matches.sort(key=lambda match: (match[0], match[1]))
+        return [match[2] for match in matches[:limit]]
