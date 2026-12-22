@@ -23,5 +23,8 @@ dev = [
 where = ["."]
 include = ["backend*"]
 
+[tool.setuptools.package-data]
+"backend.web" = ["templates/*", "static/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
