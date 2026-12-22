@@ -1,5 +1,9 @@
+import base64
+import json
 import os
 import tempfile
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import streamlit as st
@@ -14,6 +18,19 @@ from backend.library.store import LibraryStore
 
 APP_TITLE = "MangaClass AI"
 DEFAULT_DOCUMENT_PATH = Path("data/documents")
+GOOGLE_API_ROOT = "https://generativelanguage.googleapis.com/v1beta"
+
+
+def load_local_env() -> None:
+    env_path = Path(__file__).resolve().parent / ".env"
+    if not env_path.exists():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
 
 
 def get_config(name: str, default: str) -> str:
@@ -22,6 +39,50 @@ def get_config(name: str, default: str) -> str:
     except Exception:
         secret_value = None
     return str(secret_value or os.getenv(name, default))
+
+
+def get_google_api_key() -> str | None:
+    load_local_env()
+    try:
+        secret_value = st.secrets.get("GEMINI_API_KEY") or st.secrets.get("GOOGLE_API_KEY")
+    except Exception:
+        secret_value = None
+    return str(secret_value or os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "") or None
+
+
+def generate_google_image(api_key: str, model: str, prompt: str) -> tuple[bytes, str]:
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]},
+    }
+    request = urllib.request.Request(
+        f"{GOOGLE_API_ROOT}/models/{model}:generateContent",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")
+        try:
+            message = json.loads(body).get("error", {}).get("message", body)
+        except json.JSONDecodeError:
+            message = body
+        raise RuntimeError(f"Google API ({exc.code}) : {message}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"Connexion à Google impossible : {exc.reason}") from exc
+
+    for candidate in result.get("candidates", []):
+        for part in candidate.get("content", {}).get("parts", []):
+            inline = part.get("inlineData") or part.get("inline_data")
+            if inline and inline.get("data"):
+                mime_type = inline.get("mimeType") or inline.get("mime_type") or "image/png"
+                return base64.b64decode(inline["data"]), mime_type
+    raise RuntimeError("La réponse Google ne contient aucune image.")
 
 
 @st.cache_resource
@@ -294,16 +355,64 @@ def render_documents() -> None:
         st.caption(str(document))
 
 
+def render_google_image_test() -> None:
+    st.markdown("## Test génération Google")
+    api_key = get_google_api_key()
+    if api_key:
+        st.success("Clé Google détectée.")
+    else:
+        st.warning(
+            "Aucune clé détectée. Configurez `GEMINI_API_KEY` dans `.env`, "
+            "l’environnement Streamlit ou les secrets Streamlit."
+        )
+
+    try:
+        default_model = st.secrets.get("GOOGLE_AI_IMAGE_MODEL")
+    except Exception:
+        default_model = None
+    model = str(
+        default_model
+        or os.getenv("GOOGLE_AI_IMAGE_MODEL", "gemini-2.5-flash-image")
+    )
+    prompt = st.text_area(
+        "Prompt",
+        "Une illustration simple d'un microscope en bande dessinée éducative.",
+        height=140,
+    )
+    st.caption(f"Modèle : `{model}`")
+
+    if st.button("Générer avec Google", type="primary", disabled=not api_key):
+        if not prompt.strip():
+            st.error("Saisissez un prompt.")
+            return
+        with st.spinner("Génération de l’image…"):
+            try:
+                image_bytes, mime_type = generate_google_image(api_key, model, prompt)
+            except Exception as exc:
+                st.error(str(exc))
+                return
+        st.image(image_bytes, caption=prompt)
+        extension = "png" if "png" in mime_type else "jpg" if "jpeg" in mime_type else "img"
+        st.download_button(
+            "Télécharger l’image",
+            data=image_bytes,
+            file_name=f"mangaclass-google-test.{extension}",
+            mime=mime_type,
+        )
+
+
 st.set_page_config(page_title=APP_TITLE, page_icon="漫", layout="wide")
 apply_manga_design()
 
-home, create, library, documents = st.tabs(
-    ["Accueil", "Créer", "Bibliothèque", "Documents"]
+home, create, google_test, library, documents = st.tabs(
+    ["Accueil", "Créer", "Test image Google", "Bibliothèque", "Documents"]
 )
 with home:
     render_home()
 with create:
     render_create()
+with google_test:
+    render_google_image_test()
 with library:
     render_library()
 with documents:
