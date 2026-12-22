@@ -69,6 +69,19 @@ uvicorn backend.web.app:app --reload
 
 Open `http://127.0.0.1:8000`.
 
+## Run the Streamlit MVP
+
+Streamlit is a separate frontend for the same MangaClass AI core modules. FastAPI
+remains available independently and is not replaced.
+
+```bash
+pip install -e ".[dev]"
+./scripts/run_streamlit.sh
+```
+
+Open `http://127.0.0.1:8501`. For Cloud deployment instructions, see
+[Streamlit deployment](/workspaces/mangaclass-ai/docs/streamlit_deployment.md).
+
 ## Design
 
 The MVP design reference is
