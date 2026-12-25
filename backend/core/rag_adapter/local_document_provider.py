@@ -1,6 +1,8 @@
 from pathlib import Path
 import re
 
+from pypdf import PdfReader
+
 from .base_provider import DocumentReference, RAGProvider
 
 
@@ -22,9 +24,16 @@ class LocalDocumentProvider(RAGProvider):
 
         matches: list[tuple[int, int, DocumentReference]] = []
         for path in sorted(self.root.rglob("*")):
-            if not path.is_file() or path.suffix.casefold() not in {".txt", ".md"}:
+            if not path.is_file():
                 continue
-            text = path.read_text(encoding="utf-8")
+            suffix = path.suffix.casefold()
+            if suffix not in {".txt", ".md", ".pdf"}:
+                continue
+            if suffix == ".pdf":
+                reader = PdfReader(str(path))
+                text = "\n".join(page.extract_text() or "" for page in reader.pages)
+            else:
+                text = path.read_text(encoding="utf-8")
             normalized = text.casefold()
             positions = [normalized.find(term) for term in terms]
             matched_positions = [position for position in positions if position >= 0]
