@@ -9,7 +9,9 @@ from pathlib import Path
 import streamlit as st
 
 from backend.core.composition.composer import MangaComposer
+from backend.core.image_generation.base import GeneratedImage
 from backend.core.image_generation.local_svg_provider import LocalSVGProvider
+from backend.core.image_generation.pollinations_provider import PollinationsProvider
 from backend.core.manga_engine.engine import MangaEngine
 from backend.core.pdf_export.exporter import PDFExporter
 from backend.core.rag_adapter.local_document_provider import LocalDocumentProvider
@@ -278,21 +280,47 @@ def render_create() -> None:
                 unsafe_allow_html=True,
             )
 
+    image_source = st.pills(
+        "Source des images",
+        [
+            "SVG local (hors-ligne)",
+            "Pollinations (gratuit, sans clé)",
+            "Google (IA)",
+        ],
+        default="SVG local (hors-ligne)",
+        selection_mode="single",
+    )
+
     if st.button("Créer le PDF", type="primary"):
         with tempfile.TemporaryDirectory() as temp_dir:
-            image_provider = LocalSVGProvider(temp_dir)
-            scenes = [
-                (
-                    panel.scene,
-                    panel.narration,
-                    image_provider.generate(
-                        f"{plan.title} — {panel.scene}",
-                        f"panel-{index}",
-                    ),
-                    panel.references,
-                )
-                for index, panel in enumerate(plan.panels)
-            ]
+            svg_provider = LocalSVGProvider(temp_dir)
+            pollinations_provider = PollinationsProvider()
+            google_api_key = get_google_api_key()
+            google_model = get_config(
+                "GOOGLE_AI_IMAGE_MODEL", "gemini-2.5-flash-image"
+            )
+            scenes = []
+            for index, panel in enumerate(plan.panels):
+                prompt = f"{plan.title} — {panel.scene}"
+                if image_source == "Google (IA)":
+                    if not google_api_key:
+                        st.error(
+                            "Clé Google non configurée. Ajoutez GEMINI_API_KEY dans .env."
+                        )
+                        st.stop()
+                    image_bytes, mime_type = generate_google_image(
+                        google_api_key, google_model, prompt
+                    )
+                    image = GeneratedImage(
+                        id=f"panel-{index}", format=mime_type, content=image_bytes
+                    )
+                elif image_source == "Pollinations (gratuit, sans clé)":
+                    image = pollinations_provider.generate(
+                        prompt, f"panel-{index}"
+                    )
+                else:
+                    image = svg_provider.generate(prompt, f"panel-{index}")
+                scenes.append((panel.scene, panel.narration, image, panel.references))
             composition = MangaComposer().compose(plan.title, scenes)
             pdf_path = PDFExporter().export(composition, Path(temp_dir) / "manga.pdf")
             pdf_bytes = pdf_path.read_bytes()
